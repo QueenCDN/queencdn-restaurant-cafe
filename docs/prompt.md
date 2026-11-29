@@ -10,17 +10,16 @@
 - **Icons:** Lucide
 - **Fonts:** self-hosted via Fontsource (see `docs/design.md`)
 - **Content:** menu, dishes, events and texts live in data files (`src/content/` or `src/data/`), not hardcoded in components
-- **Forms:** Netlify Forms
+- **Forms:** front-end only (demo). Fields are validated in the browser, then the form shows a success state. Nothing is sent anywhere (decision of 29.11.2026)
 - **Animations:** CSS and minimal JS, no heavy libraries
-- **Language of the site:** English. Keep the structure ready for RU / TR (Astro i18n), translations are optional
+- **Language of the site:** English only (no RU / TR, decision of 29.11.2026)
 - No backend in this version
 
 ## 2. Hosting
 
-- **Netlify**, auto-deploy from GitHub (`main` branch)
-- Build command: `npm run build`, publish directory: `dist`
-- Forms handled by Netlify Forms (`data-netlify="true"`)
-- Deploy previews for pull requests
+- **GitHub Pages** (decision of 29.11.2026: the free Netlify limit is used up), deployed by GitHub Actions on every push to `main`
+- Address: `https://queencdn.github.io/queencdn-restaurant-cafe/`, so Astro needs `site` + `base`, and every internal link and asset path goes through the base
+- No Netlify features: no Netlify Forms, no `netlify.toml` headers or redirects
 
 ## 3. Concept & Vision
 
@@ -38,30 +37,31 @@
 
 ### Home
 - Hero: atmospheric photo, name, short line, "Book a table" and "See the menu" buttons
-- About in short: the kitchen, the chef, the idea
+- About in short: the fire, the olive oil, the bread (no chef or staff, decision of 29.11.2026)
 - Signature dishes (3–5) with photos
 - Opening hours and location
-- Upcoming events
+- The week: a program for every day of the week (live acoustic music, jazz, karaoke, wine tasting, brunch) with "Book this night"
+- Special dates (upcoming events)
 - Reviews
 - Booking call to action
 
 ### Menu
 - Categories: Starters, From the Fire, Pasta, Desserts, Drinks
-- Dish: name, short description, price, tags (vegetarian, spicy, allergens)
+- Dish: name, short description, price, tags (vegetarian, spicy, allergens), and the full list of ingredients on tap
 - Sticky category navigation
 
 ### QR Menu (`/menu/qr`)
 - Lightweight mobile-only version of the menu for tables, no header clutter
 
 ### Reservation
-- Form: name, phone, date, time, number of guests, comment
+- Form: name, phone, date, time, number of guests, comment. The date picker shows what happens on each evening (music, karaoke, tasting), so guests can book a specific night
 - Success state after submit
 
 ### About
-- Story of the place, the chef, interior photos
+- Story of the place, the fire, the olive oil and the producers, interior photos. No chef or staff names and portraits
 
 ### Events
-- List of special evenings: live music, wine tastings, set menus
+- The weekly program (a different evening every day) and special dates: live music, wine tastings, set menus
 
 ### Contacts
 - Address, map, hours, phone, delivery links
@@ -74,11 +74,11 @@
 - Header with sticky navigation and "Book a table" button
 - Footer with hours, address and social links
 - Dish item, menu category nav, event card, review card
-- Reservation form (Netlify Forms)
+- Reservation form (demo: validation + success state, no sending)
 
 ## 6. Content & Assets
 
-- Fictional but realistic content: 30+ dishes with prices in EUR, 3–4 events, chef bio
+- Fictional but realistic content: 30+ dishes with ingredients and prices in EUR, a weekly program, 3–4 special dates, the story of the place (no chef bio, decision of 29.11.2026)
 - Photos from Unsplash / Pexels: food, fire, interior, evening atmosphere
 - No real brand names or logos
 
@@ -89,7 +89,7 @@
 - [ ] QR menu loads fast on mobile
 - [ ] Lighthouse 90+ (Performance, Accessibility, Best Practices, SEO)
 - [ ] Meta title, description, Open Graph image and favicon on every page
-- [ ] Forms submit to Netlify Forms and show a success state
+- [ ] Forms validate and show a success state (demo, nothing is sent)
 - [ ] No placeholder text left
 - [ ] Live link added to `README.md`
 

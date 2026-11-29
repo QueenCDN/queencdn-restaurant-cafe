@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import WeekProgram from '../components/ui/WeekProgram.astro';
+import Explorer from '../components/home/Explorer.astro';
+import Sections from '../components/home/Sections.astro';
+---
+
+<BaseLayout>
+  <Hero />
+
+  <section class="section-y bg-gradient-to-b from-char to-char-2" aria-labelledby="week-title">
+    <div class="container-site">
+      <div class="mb-8 flex flex-col gap-4 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <div>
+          <p class="label">The week</p>
+          <h2 id="week-title" class="h-lg mt-3">Every evening <em>sounds different.</em></h2>
+        </div>
+        <p class="max-w-[25rem] text-muted">Six evenings a week, six different nights. Pick the one you like and book a table for it.</p>
+      </div>
+      <WeekProgram id="home-week" />
+    </div>
+  </section>
+
+  <Explorer />
+  <Sections />
+</BaseLayout>

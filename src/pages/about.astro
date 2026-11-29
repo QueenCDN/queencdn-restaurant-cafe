@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUpRight, Leaf } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import { about, pages } from '../data/content';
+import { breadcrumbSchema } from '../lib/schema';
+import { url } from '../lib/url';
+
+const page = pages.about;
+---
+
+<BaseLayout title={page.title} description={page.description} schema={[breadcrumbSchema([{ name: 'About', path: '/about' }])]}>
+  <PageOpener label={about.label} title={about.title} intro={about.intro} image={about.image} />
+
+  <section class="border-y border-line" aria-label="In numbers">
+    <dl class="container-site grid grid-cols-2 lg:grid-cols-4">
+      {
+        about.numbers.map((n, i) => (
+          <div class:list={['py-6 lg:py-8', i % 2 === 1 && 'border-l border-line pl-5', i >= 2 && 'border-t border-line lg:border-t-0', i >= 1 && 'lg:border-l lg:border-line lg:pl-6']}>
+            <dt class="sr-only">{n.text}</dt>
+            <dd class="font-heading num text-[2.3rem] leading-none">{n.value}</dd>
+            <dd class="mt-1 text-[0.85rem] text-muted" aria-hidden="true">{n.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {
+    about.chapters.map((c, i) => (
+      <section class:list={['section-y cv-auto', i % 2 === 1 && 'bg-char-2']} aria-labelledby={`ch-${i}`}>
+        <div class="container-site grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+          <div class:list={['film reveal h-72 sm:h-96 lg:h-[30rem]', i === 0 && 'rounded-t-[240px]!', i % 2 === 1 && 'lg:order-2']}>
+            <Image src={c.image} alt={c.imageAlt} widths={[480, 760, 1000]} sizes="(min-width: 1024px) 50vw, 100vw" quality={60} />
+          </div>
+          <div class="reveal">
+            <p class="label">{c.label}</p>
+            <h2 id={`ch-${i}`} class="h-lg mt-3" set:html={c.title} />
+            <p class="mt-5 max-w-[34rem] text-ash-2">{c.text}</p>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section-y cv-auto" aria-labelledby="producers-title">
+    <div class="container-site">
+      <p class="label">Where it comes from</p>
+      <h2 id="producers-title" class="h-lg mt-3">Short roads <em>to the fire.</em></h2>
+      <ul class="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {
+          about.producers.map((p) => (
+            <li class="bg-char p-6">
+              <Leaf size={20} stroke-width={1.6} class="text-olive" aria-hidden="true" />
+              <h3 class="mt-3 text-[1.4rem]">{p.name}</h3>
+              <p class="mt-1 text-[0.9rem]">{p.where}</p>
+              <p class="mt-1 text-[0.85rem] text-muted">{p.what}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="cv-auto pb-16 lg:pb-24" aria-labelledby="room-title">
+    <div class="container-site">
+      <h2 id="room-title" class="h-md">Inside <em>the room</em></h2>
+      <ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {
+          about.gallery.map((g, i) => (
+            <li class:list={['film h-48 sm:h-64', i === 0 && 'lg:h-80', i === 3 && 'lg:h-80']}>
+              <Image src={g.image} alt={g.alt} widths={[360, 600]} sizes="(min-width: 1024px) 25vw, 50vw" quality={60} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href={url('/reservation')} class="btn btn-ember">Book a table <ArrowUpRight aria-hidden="true" /></a>
+        <a href={url('/events')} class="btn btn-line">What's on this week</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

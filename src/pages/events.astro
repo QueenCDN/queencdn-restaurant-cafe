@@ -1,0 +1,82 @@
+---
+import { ArrowUpRight, Users } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import WeekProgram from '../components/ui/WeekProgram.astro';
+import TicketCard from '../components/ui/TicketCard.astro';
+import { pages } from '../data/content';
+import { week } from '../data/week';
+import { specialEvents } from '../data/events';
+import { site } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+import { absUrl, url } from '../lib/url';
+import heroImg from '../assets/events/jazz.jpg';
+
+const page = pages.events;
+const eventSchema = specialEvents.map((e) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: e.title,
+  description: e.text,
+  startDate: `${e.date}T${e.time}:00+01:00`,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Place', name: site.name, address: `${site.business.address.street}, ${site.business.address.postalCode} Barcelona` },
+  offers: { '@type': 'Offer', price: e.price, priceCurrency: 'EUR', url: absUrl(`/reservation?date=${e.date}`) },
+}));
+---
+
+<BaseLayout title={page.title} description={page.description} schema={[breadcrumbSchema([{ name: 'Events', path: '/events' }]), ...eventSchema]}>
+  <PageOpener label="Events" title={page.heading} intro={page.intro} image={heroImg} />
+
+  <section class="section-y pt-6!" aria-labelledby="week-title">
+    <div class="container-site">
+      <h2 id="week-title" class="h-md mb-6">The weekly program</h2>
+      <WeekProgram id="events-week" />
+    </div>
+  </section>
+
+  <!-- Week at a glance -->
+  <section class="cv-auto bg-char-2 py-12 lg:py-16" aria-labelledby="glance-title">
+    <div class="container-site">
+      <h2 id="glance-title" class="h-md">The week <em>at a glance</em></h2>
+      <ul class="mt-6 border-t border-line">
+        {
+          [...week.slice(0)].map((d) => (
+            <li class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-line py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center">
+              <span class="font-heading text-[1.4rem]">{d.long.slice(0, 3)}</span>
+              <span>
+                <span class:list={['font-heading text-[1.2rem]', d.closed && 'text-muted']}>{d.title}</span>
+                <span class="block text-[0.85rem] text-muted">{d.time}{d.entry && ` · ${d.entry}`}</span>
+              </span>
+              {!d.closed && <a href={url(`/reservation?day=${d.dow}`)} class="link-u col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end">Book <ArrowUpRight aria-hidden="true" /></a>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-y cv-auto" aria-labelledby="dates-title">
+    <div class="container-site">
+      <p class="label">Special dates</p>
+      <h2 id="dates-title" class="h-lg mt-3">Book a seat, <em>not just a table.</em></h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {specialEvents.map((e) => <TicketCard event={e} showIncludes class="reveal" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="cv-auto pb-16 lg:pb-24" aria-labelledby="private-title">
+    <div class="container-site flex flex-col gap-6 rounded-[18px] border border-line bg-smoke p-6 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex gap-4">
+        <Users size={28} stroke-width={1.5} class="mt-1 shrink-0 text-olive" aria-hidden="true" />
+        <div>
+          <h2 id="private-title" class="text-[1.8rem] leading-tight">Your own evening at the long table</h2>
+          <p class="mt-2 max-w-[38rem] text-ash-2">Birthdays, team dinners and small weddings for up to 16 guests. Sharing menu from the fire from €42 per person, live guitar on request.</p>
+        </div>
+      </div>
+      <a href={url('/reservation?guests=8%2B')} class="btn btn-ember shrink-0">Ask for a date <ArrowUpRight aria-hidden="true" /></a>
+    </div>
+  </section>
+</BaseLayout>

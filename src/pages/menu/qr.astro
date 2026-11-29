@@ -1,0 +1,40 @@
+---
+/** Light, fast phone menu for the tables (QR code). No header, footer, photos or grain. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MenuDish from '../../components/ui/MenuDish.astro';
+import { menu } from '../../data/menu';
+import { pages } from '../../data/content';
+import { site } from '../../config/site';
+import { url } from '../../lib/url';
+
+const page = pages.qr;
+---
+
+<BaseLayout title={page.title} description={page.description} noindex bare>
+  <div class="qr min-h-dvh bg-ash text-char">
+    <header class="mx-auto max-w-xl px-4 pt-6 pb-4">
+      <a href={url('/')} class="font-heading text-[1.25rem] leading-none">Olive <em class="text-ember-dark italic">&amp;</em> Ember</a>
+      <h1 class="mt-2 text-[2.2rem]">Table menu</h1>
+      <p class="mt-1 text-[0.8rem] text-black/60">Tap a dish for ingredients and allergens</p>
+    </header>
+
+    <nav aria-label="Menu categories" class="sticky top-0 z-10 border-y border-black/10 bg-ash">
+      <ul class="mx-auto flex max-w-xl gap-2 overflow-x-auto px-4 py-2.5">
+        {menu.map((c) => <li><a href={`#qr-${c.id}`} class="inline-flex min-h-10 items-center rounded-full border border-black/20 px-4 text-[0.9rem] font-medium whitespace-nowrap">{c.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="mx-auto max-w-xl px-4 pb-16">
+      {
+        menu.map((c) => (
+          <section id={`qr-${c.id}`} class="scroll-mt-16 pt-7" aria-labelledby={`qr-${c.id}-title`}>
+            <h2 id={`qr-${c.id}-title`} class="text-[1.8rem]">{c.name}</h2>
+            <ul class="mt-2">{c.dishes.map((d) => <MenuDish dish={d} light />)}</ul>
+          </section>
+        ))
+      }
+      <p class="mt-10 text-[0.8rem] text-black/60">Prices in euro, VAT included. Allergies? Ask your waiter. Wi-Fi: OliveEmber_Guests · password: longevenings</p>
+      <p class="mt-2 text-[0.8rem] text-black/60">{site.business.address.street}, Barcelona · {site.business.phone}</p>
+    </div>
+  </div>
+</BaseLayout>

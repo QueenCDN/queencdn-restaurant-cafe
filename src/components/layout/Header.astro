@@ -1,0 +1,166 @@
+---
+/** Top bar (live open status + tonight's event) and sticky header with menu and "Book a table". */
+import { ArrowUpRight, Menu, Phone, X } from '@lucide/astro';
+import Logo from '../ui/Logo.astro';
+import Social from '../ui/Social.astro';
+import { site } from '../../config/site';
+import { bookCta, navigation } from '../../config/navigation';
+import { week } from '../../data/week';
+import { pagePath, url } from '../../lib/url';
+
+const current = pagePath(Astro.url.pathname);
+const isActive = (path: string) => current === path || current.startsWith(`${path}/`);
+const tel = `tel:${site.business.phone.replace(/\s/g, '')}`;
+const tonight = Object.fromEntries(week.map((d) => [d.dow, d.closed ? '' : `${d.tagline}`]));
+---
+
+<div class="border-b border-line text-[0.8rem]">
+  <div class="container-site flex h-10 items-center justify-between gap-4">
+    <p class="flex min-w-0 items-center gap-2 truncate">
+      <span data-open-dot class="size-2 shrink-0 rounded-full bg-muted"></span>
+      <span data-open-status data-tonight={JSON.stringify(tonight)}>Tue–Sun · {site.business.address.street}</span>
+    </p>
+    <div class="flex items-center gap-4 text-muted">
+      <span class="hidden md:inline">{site.business.address.street}, El Born</span>
+      <a href={tel} class="hidden transition-colors hover:text-ember sm:inline">{site.business.phone}</a>
+    </div>
+  </div>
+</div>
+
+<header class="sticky top-0 z-40 border-b border-line bg-char/95">
+  <div class="container-site flex h-[4.25rem] items-center justify-between gap-6 lg:h-[4.75rem]">
+    <Logo />
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex gap-8 text-[0.95rem] font-medium">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={url(item.path)} class="nav-link" aria-current={isActive(item.path) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2.5">
+      <a href={url(bookCta.path)} class="btn btn-ember hidden min-h-11! sm:inline-flex">{bookCta.label}</a>
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line-strong lg:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <Menu size={20} stroke-width={1.6} aria-hidden="true" />
+        <span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="fixed inset-0 z-50 flex flex-col bg-char lg:hidden" hidden data-menu>
+    <div class="container-site flex h-[4.25rem] shrink-0 items-center justify-between border-b border-line">
+      <Logo compact />
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line-strong" data-menu-close>
+        <X size={20} stroke-width={1.6} aria-hidden="true" />
+        <span class="sr-only">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="container-site flex-1 overflow-y-auto py-8">
+      <ul>
+        {
+          [{ label: 'Home', path: '/' }, ...navigation, { label: 'QR menu', path: '/menu/qr' }].map((item) => (
+            <li class="border-b border-line">
+              <a href={url(item.path)} class="font-heading flex items-center justify-between py-4 text-[2.2rem] leading-none aria-[current=page]:text-ember" aria-current={current === item.path ? 'page' : undefined}>
+                {item.label}
+                <ArrowUpRight size={22} stroke-width={1.4} aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-8 flex flex-col gap-3">
+        <a href={url(bookCta.path)} class="btn btn-ember">{bookCta.label}</a>
+        <a href={tel} class="btn btn-line"><Phone aria-hidden="true" />{site.business.phone}</a>
+      </div>
+      <Social class="mt-6" />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav-link {
+    position: relative;
+    padding-block: 0.35rem;
+    transition: color 0.2s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: 0;
+    height: 1px;
+    background: var(--color-ember);
+    transition: right 0.3s ease;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--color-ember);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    right: 0;
+  }
+</style>
+
+<script>
+  import { site } from '../../config/site';
+  import { madridNow } from '../../lib/time';
+
+  // Live "Open now" line + tonight's event
+  const status = document.querySelector<HTMLElement>('[data-open-status]');
+  const dot = document.querySelector<HTMLElement>('[data-open-dot]');
+  if (status && dot) {
+    const { dow, minutes } = madridNow();
+    const tonight: Record<string, string> = JSON.parse(status.dataset.tonight || '{}');
+    const week = site.business.week;
+    const toMin = (t: string) => {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    };
+    const today = week[dow];
+    let open = false;
+    if (today) {
+      const start = toMin(today[0]);
+      let end = toMin(today[1]);
+      if (end < start) end += 24 * 60;
+      open = minutes >= start && minutes < end;
+    }
+    if (open) {
+      status.textContent = `Open now${tonight[dow] ? ` · tonight: ${tonight[dow]}` : ''}`;
+      dot.style.background = 'var(--color-ember)';
+      dot.style.boxShadow = '0 0 8px var(--color-ember)';
+    } else {
+      const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      for (let i = 0; i < 7; i++) {
+        const d = (dow + i) % 7;
+        const h = week[d];
+        if (!h || (i === 0 && minutes >= toMin(h[0]))) continue;
+        status.textContent = `Closed now · opens ${i === 0 ? 'today' : i === 1 ? 'tomorrow' : names[d]} ${h[0]}`;
+        break;
+      }
+    }
+  }
+
+  // Mobile menu
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const setOpen = (o: boolean) => {
+    if (!menu || !openBtn) return;
+    menu.hidden = !o;
+    openBtn.setAttribute('aria-expanded', String(o));
+    document.documentElement.style.overflow = o ? 'hidden' : '';
+    (o ? closeBtn : openBtn)?.focus();
+  };
+  openBtn?.addEventListener('click', () => setOpen(true));
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.hidden) setOpen(false);
+  });
+</script>

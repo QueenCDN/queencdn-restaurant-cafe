@@ -1,0 +1,63 @@
+---
+/** Social and messenger links as outlined icons (Lucide style). Demo links. */
+import { site } from '../../config/site';
+
+interface Props {
+  size?: 'md' | 'sm';
+  only?: ('instagram' | 'whatsapp' | 'telegram' | 'facebook')[];
+  class?: string;
+}
+
+const { size = 'md', only, class: className } = Astro.props;
+
+const all = [
+  {
+    key: 'instagram',
+    label: 'Instagram',
+    href: site.social.instagram,
+    paths: ['M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z', 'M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z', 'M17.5 6.5h.01'],
+  },
+  {
+    key: 'whatsapp',
+    label: 'WhatsApp',
+    href: site.social.whatsapp,
+    paths: ['M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z', 'M9 9.5c.3 1.8 1.7 3.6 3.6 4.4l1.1-1 1.8.8c-.2 1-1 1.6-2 1.5-3-.3-5.6-3-5.8-6 0-1 .6-1.8 1.5-2l.8 1.8z'],
+  },
+  {
+    key: 'telegram',
+    label: 'Telegram',
+    href: site.social.telegram,
+    paths: ['M21.5 4.5 2.8 11.6c-.8.3-.8 1.4 0 1.6l4.7 1.5 1.8 5.4c.2.7 1.1.9 1.6.4l2.6-2.5 4.8 3.5c.6.4 1.4.1 1.6-.6L22.9 5.8c.2-.9-.6-1.6-1.4-1.3z', 'm7.5 14.7 10-6.7-7.4 8'],
+  },
+  {
+    key: 'facebook',
+    label: 'Facebook',
+    href: site.social.facebook,
+    paths: ['M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'],
+  },
+];
+
+const links = only ? all.filter((l) => only.includes(l.key as never)) : all;
+---
+
+<ul class:list={['flex flex-wrap gap-2.5', className]}>
+  {
+    links.map((l) => (
+      <li>
+        <a
+          href={l.href}
+          aria-label={l.label}
+          target="_blank"
+          rel="noopener"
+          class:list={[
+            'grid place-items-center rounded-full border border-line-strong text-ash transition-colors duration-200 hover:border-ember hover:bg-ember hover:text-char',
+            size === 'md' ? 'size-11' : 'size-9',
+          ]}>
+          <svg class="size-[1.05rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {l.paths.map((d) => <path d={d} />)}
+          </svg>
+        </a>
+      </li>
+    ))
+  }
+</ul>

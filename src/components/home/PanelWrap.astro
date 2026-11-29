@@ -1,0 +1,10 @@
+---
+/** The first dish panel renders directly; the others go into a <template> and are cloned on demand. */
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const first = id === 'octopus';
+---
+
+{first ? <slot /> : <template data-panel-tpl={id}><slot /></template>}

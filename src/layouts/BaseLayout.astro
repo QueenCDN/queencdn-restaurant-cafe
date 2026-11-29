@@ -1,0 +1,92 @@
+---
+/**
+ * Base layout for every page.
+ * Handles SEO, schema.org, global styles, fonts, film grain, skip link, header, footer and scroll reveal.
+ * `bare` drops the header and footer (QR menu).
+ */
+import '../styles/global.css';
+// Self-hosted variable fonts (Fontsource, latin subset), font-display: optional + preload: no layout shift.
+import playfair from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url';
+import playfairItalic from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2?url';
+import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import SEO from '../components/seo/SEO.astro';
+import Schema from '../components/seo/Schema.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { businessSchema, websiteSchema } from '../lib/schema';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+  /** No header, footer and grain (QR menu) */
+  bare?: boolean;
+}
+
+const { title, description, image, type, noindex, schema = [], bare = false } = Astro.props;
+
+const face = (family: string, style: string, weight: string, src: string) =>
+  `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:optional;src:url(${src}) format('woff2-variations')}`;
+const fontFaces = [
+  face('Playfair Display Variable', 'normal', '400 900', playfair),
+  face('Playfair Display Variable', 'italic', '400 900', playfairItalic),
+  face('Inter Tight Variable', 'normal', '100 900', interTight),
+].join('');
+const preload = bare ? [playfair, interTight] : [playfair, playfairItalic, interTight];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEO title={title} description={description} image={image} type={type} noindex={noindex} />
+    <Schema data={[businessSchema(), websiteSchema(), ...schema]} />
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <style is:inline set:html={fontFaces}></style>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-bg text-fg antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-ash focus:px-4 focus:py-2 focus:text-char">
+      Skip to content
+    </a>
+    {!bare && <Header />}
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <script>
+      const items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* Film grain, only on the big photo blocks (hero, page openers). A full-page fixed grain layer cost 300–800 ms of main thread on mobile. */
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    background-size: 128px;
+  }
+</style>

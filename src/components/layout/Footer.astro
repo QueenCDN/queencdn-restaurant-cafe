@@ -1,0 +1,57 @@
+---
+/** Footer: logo, hours, address, contacts, delivery, socials, disclaimer. */
+import Logo from '../ui/Logo.astro';
+import Social from '../ui/Social.astro';
+import { site } from '../../config/site';
+import { bookCta, navigation } from '../../config/navigation';
+import { contacts } from '../../data/content';
+import { url } from '../../lib/url';
+
+const tel = `tel:${site.business.phone.replace(/\s/g, '')}`;
+---
+
+<footer class="border-t border-line pt-14 pb-9 lg:pt-16">
+  <div class="container-site">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
+      <div>
+        <Logo />
+        <p class="mt-5 max-w-[19rem] text-[0.92rem] leading-relaxed text-ash-2">Wood-fired Mediterranean kitchen in El Born. Fire, olive oil and long evenings since 2019.</p>
+        <Social class="mt-6" />
+      </div>
+      <div>
+        <h2 class="label mb-4 font-body">Visit</h2>
+        <address class="text-[0.92rem] leading-[1.85] text-ash-2 not-italic">
+          {contacts.address.line1}<br />{contacts.address.line2}<br />Metro L4 Jaume I
+        </address>
+      </div>
+      <div>
+        <h2 class="label mb-4 font-body">Hours</h2>
+        <ul class="text-[0.92rem] leading-[1.85] text-ash-2">{contacts.hoursShort.map((h) => <li>{h}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="label mb-4 font-body">Call & order</h2>
+        <ul class="text-[0.92rem] leading-[1.85] text-ash-2">
+          <li><a href={tel} class="transition-colors hover:text-ember">{site.business.phone}</a></li>
+          <li><a href={`mailto:${site.business.email}`} class="transition-colors hover:text-ember">{site.business.email}</a></li>
+          <li>
+            Delivery:{' '}
+            {site.delivery.map((d, i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={d.href} target="_blank" rel="noopener" class="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ember">{d.name}</a>
+              </>
+            ))}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="mt-12 flex flex-col gap-4 border-t border-line pt-6 text-[0.8rem] text-muted lg:flex-row lg:justify-between">
+      <p>© 2026 Olive & Ember. A fictional brand, a portfolio project by queencdn. Photos: Unsplash.</p>
+      <nav aria-label="Footer">
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+          {[...navigation, { label: 'QR menu', path: '/menu/qr' }, bookCta].map((n) => <li><a href={url(n.path)} class="transition-colors hover:text-ash">{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>

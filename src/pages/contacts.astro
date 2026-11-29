@@ -1,0 +1,110 @@
+---
+import { ArrowUpRight, Mail, MapPin, Phone } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import Icon from '../components/ui/Icon.astro';
+import Social from '../components/ui/Social.astro';
+import { contacts, pages } from '../data/content';
+import { site } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+import { url } from '../lib/url';
+import heroImg from '../assets/place/room-lamps.jpg';
+
+const page = pages.contacts;
+const tel = `tel:${site.business.phone.replace(/\s/g, '')}`;
+---
+
+<BaseLayout title={page.title} description={page.description} schema={[breadcrumbSchema([{ name: 'Contacts', path: '/contacts' }])]}>
+  <PageOpener label={contacts.label} title={contacts.title} intro={contacts.intro} image={heroImg} />
+
+  <section class="pb-14 lg:pb-20" aria-label="Address, hours and map">
+    <div class="container-site grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
+      <div class="grid content-start gap-9">
+        <div>
+          <h2 class="label font-body">Address</h2>
+          <address class="font-heading mt-3 text-[1.8rem] leading-tight not-italic">{contacts.address.line1}<br />{contacts.address.line2}</address>
+          <a href={contacts.address.mapUrl} target="_blank" rel="noopener" class="link-u mt-4"><MapPin aria-hidden="true" />Open in maps</a>
+        </div>
+        <div>
+          <h2 class="label font-body">Hours</h2>
+          <table class="mt-2 w-full text-[0.95rem]">
+            <tbody>
+              {
+                contacts.hours.map((h) => (
+                  <tr class="hours-row border-b border-line" data-dows={h.dows.join(',')}>
+                    <th scope="row" class="py-3 text-left font-normal">{h.days}<span class="today ml-2 hidden rounded-full bg-ember px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.1em] text-char uppercase">Today</span></th>
+                    <td class:list={['num py-3 text-right', h.time === 'Closed' && 'text-muted']}>{h.time}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h2 class="label font-body">Call, write, order</h2>
+          <ul class="mt-3 space-y-2">
+            <li><a href={tel} class="font-heading inline-flex items-center gap-3 text-[1.6rem] transition-colors hover:text-ember"><Phone size={20} stroke-width={1.5} aria-hidden="true" />{site.business.phone}</a></li>
+            <li><a href={`mailto:${site.business.email}`} class="inline-flex items-center gap-3 transition-colors hover:text-ember"><Mail size={18} stroke-width={1.5} aria-hidden="true" />{site.business.email}</a></li>
+          </ul>
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {site.delivery.map((d) => <li><a href={d.href} target="_blank" rel="noopener" class="chip">Delivery · {d.name}</a></li>)}
+          </ul>
+          <Social class="mt-5" />
+        </div>
+      </div>
+      <div class="grid content-start gap-5">
+        <div class="relative overflow-hidden rounded-[14px] border border-line bg-smoke">
+          <iframe title="Map: Olive & Ember, Carrer del Rec 42, Barcelona" src={contacts.address.embed} loading="lazy" class="map block aspect-[4/5] w-full sm:aspect-[4/3] lg:aspect-[5/6]"></iframe>
+        </div>
+        <a href={url('/reservation')} class="btn btn-ember self-start">Book a table <ArrowUpRight aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y cv-auto bg-char-2" aria-labelledby="getting-title">
+    <div class="container-site">
+      <h2 id="getting-title" class="h-md">Getting <em>here</em></h2>
+      <ul class="mt-6 grid gap-5 sm:grid-cols-3">
+        {
+          contacts.gettingHere.map((g) => (
+            <li class="rounded-[14px] bg-smoke p-6">
+              <Icon name={g.icon} size={22} class="text-olive" />
+              <h3 class="mt-3 text-[1.4rem]">{g.title}</h3>
+              <p class="mt-1 text-[0.9rem] text-muted">{g.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-10 grid gap-x-10 border-t border-line sm:grid-cols-3">
+        {
+          contacts.notes.map((n) => (
+            <li class="border-b border-line py-5">
+              <h3 class="font-heading text-[1.3rem] italic">{n.title}</h3>
+              <p class="mt-1 text-[0.9rem] text-muted">{n.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .map {
+    filter: grayscale(0.6) invert(0.88) hue-rotate(180deg) sepia(0.35) brightness(0.9);
+  }
+  .hours-row.is-today {
+    color: var(--color-ember);
+  }
+  .hours-row.is-today .today {
+    display: inline-block;
+  }
+</style>
+
+<script>
+  import { madridNow } from '../lib/time';
+  const { dow } = madridNow();
+  document.querySelectorAll<HTMLElement>('.hours-row').forEach((r) => {
+    if (r.dataset.dows!.split(',').map(Number).includes(dow)) r.classList.add('is-today');
+  });
+</script>

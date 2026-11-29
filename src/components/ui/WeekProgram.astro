@@ -1,0 +1,149 @@
+---
+/**
+ * The weekly program as tabs Mon–Sun. Each tab shows that evening: photo, time, what happens,
+ * entry, a matching dish or drink, and "Book this night" (Reservation pre-filled with the next such day).
+ * Today's tab opens in the browser; Wednesday without JS.
+ */
+import { Image } from 'astro:assets';
+import { ArrowUpRight, Clock, Guitar, Ticket, UtensilsCrossed } from '@lucide/astro';
+import { week } from '../../data/week';
+import { url } from '../../lib/url';
+
+interface Props {
+  /** Heading level for the evening title */
+  as?: 'h2' | 'h3';
+  id?: string;
+}
+
+const { as: Tag = 'h3', id = 'week' } = Astro.props;
+---
+
+<div data-week={id}>
+  <div role="tablist" aria-label="Days of the week" class="days">
+    {
+      week.map((d) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${d.dow}`}
+          aria-controls={`${id}-panel-${d.dow}`}
+          aria-selected={d.dow === 3 ? 'true' : 'false'}
+          tabindex={d.dow === 3 ? 0 : -1}
+          class:list={['day', d.closed && 'is-closed']}
+          data-dow={d.dow}>
+          <span class="font-heading block text-[1.3rem] leading-none">{d.short}</span>
+          <span class="mt-1 block text-[0.75rem] leading-tight">{d.closed ? 'Closed' : d.tagline}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    week.map((d) => (
+      <div role="tabpanel" id={`${id}-panel-${d.dow}`} aria-labelledby={`${id}-tab-${d.dow}`} hidden={d.dow !== 3} class="mt-6 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12" data-panel={d.dow}>
+        <div class="film h-[15rem] sm:h-[22rem] lg:h-[27rem]">
+          <Image src={d.image} alt={d.imageAlt} widths={[480, 760, 1000]} sizes="(min-width: 1024px) 50vw, 100vw" quality={60} />
+        </div>
+        <div>
+          <p class="label">{d.closed ? 'Mondays' : `Every ${d.long}`}</p>
+          <Tag class="h-md mt-3" set:html={d.titleHtml} />
+          <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[0.92rem]">
+            <li class="inline-flex items-center gap-2">
+              <Clock size={17} stroke-width={1.6} class="text-olive" aria-hidden="true" />
+              {d.time}
+            </li>
+            {!d.closed && (
+              <li class="inline-flex items-center gap-2">
+                <Guitar size={17} stroke-width={1.6} class="text-olive" aria-hidden="true" />
+                {d.kind}
+              </li>
+            )}
+            {d.entry && (
+              <li class="inline-flex items-center gap-2">
+                <Ticket size={17} stroke-width={1.6} class="text-olive" aria-hidden="true" />
+                {d.entry}
+              </li>
+            )}
+          </ul>
+          <p class="mt-5 max-w-[31rem] text-ash-2">{d.text}</p>
+          {d.pairing && (
+            <p class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-smoke px-5 py-4 text-[0.92rem]">
+              <span class="inline-flex items-center gap-2">
+                <UtensilsCrossed size={17} stroke-width={1.6} class="text-olive" aria-hidden="true" />
+                On the menu tonight
+              </span>
+              <span class="font-heading text-[1.2rem] text-ember">{d.pairing}</span>
+            </p>
+          )}
+          {!d.closed && (
+            <a href={url(`/reservation?day=${d.dow}`)} class="btn btn-ember mt-6" data-book-day={d.dow}>
+              Book {d.long} <ArrowUpRight aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(6.5rem, 1fr));
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+  }
+  .day {
+    padding: 0.95rem 0.9rem;
+    border-left: 1px solid var(--color-line);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .day:first-child {
+    border-left: 0;
+  }
+  .day:hover {
+    background: var(--color-smoke);
+  }
+  .day[aria-selected='true'] {
+    background: var(--color-ember);
+    color: var(--color-char);
+  }
+  .day.is-closed:not([aria-selected='true']) {
+    color: var(--color-muted);
+  }
+  .day:focus-visible {
+    outline-offset: -3px;
+  }
+</style>
+
+<script>
+  import { madridNow } from '../../lib/time';
+
+  document.querySelectorAll<HTMLElement>('[data-week]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (dow: number, focus = false) => {
+      tabs.forEach((t) => {
+        const on = Number(t.dataset.dow) === dow;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = Number(p.dataset.panel) !== dow));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(Number(t.dataset.dow)));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(Number(next.dataset.dow), true);
+      });
+    });
+    select(madridNow().dow);
+  });
+</script>

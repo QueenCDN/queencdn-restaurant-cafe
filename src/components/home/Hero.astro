@@ -1,0 +1,191 @@
+---
+/**
+ * Hero with the "Tonight" board: today's evening (from the weekly program), tables left,
+ * and a quick booking (guests + time) that opens the Reservation page pre-filled.
+ * The board shows Wednesday without JS and switches to today's day in the browser.
+ */
+import { Image } from 'astro:assets';
+import { ArrowUpRight } from '@lucide/astro';
+import { hero } from '../../data/content';
+import { week } from '../../data/week';
+import { url } from '../../lib/url';
+
+const guests = ['1', '2', '3', '4', '5', '6+'];
+const times = ['19:30', '20:00', '20:30', '21:00', '21:30'];
+---
+
+<section class="relative overflow-hidden pt-10 pb-14 lg:pt-14 lg:pb-20" aria-labelledby="hero-title">
+  <div class="absolute inset-0" aria-hidden="true">
+    <Image src={hero.image} alt="" widths={[640, 1100, 1600, 2000]} sizes="100vw" quality={60} loading="eager" fetchpriority="high" class="size-full object-cover" />
+    <div class="hero-shade absolute inset-0"></div>
+    <div class="grain" style={`background-image:url(${url('/grain.png')})`} />
+  </div>
+  <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div class="container-site relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+    <div>
+      <p class="label">{hero.label}</p>
+      <h1 id="hero-title" class="mt-4 text-[clamp(3.1rem,7.4vw,6rem)] leading-[0.95]" set:html={hero.title} />
+      <p class="mt-6 max-w-[30rem] text-[1.05rem] text-ash-2 lg:text-[1.15rem]">{hero.text}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={url('/menu')} class="btn btn-line">See the menu</a>
+        <a href={url('/events')} class="btn btn-line">This week</a>
+      </div>
+      <dl class="mt-10 flex flex-wrap gap-x-9 gap-y-4 border-t border-line pt-5">
+        {
+          hero.facts.map((f) => (
+            <div>
+              <dt class="sr-only">{f.text}</dt>
+              <dd class="font-heading num text-[1.75rem] leading-none">{f.value}</dd>
+              <dd class="mt-1 text-[0.85rem] text-muted" aria-hidden="true">{f.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <!-- Tonight board -->
+    <aside class="board" aria-label="Tonight" data-board>
+      {
+        week.map((d) => (
+          <div data-board-day={d.dow} hidden={d.dow !== 3}>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-heading text-[1.85rem] leading-none">{d.long}</p>
+              <p class="flex items-center gap-2 text-[0.82rem] text-ember">
+                <span class="pulse size-2 rounded-full bg-ember" />
+                {d.closed ? 'Closed today' : `Today · ${d.time.split(' · ').pop()}`}
+              </p>
+            </div>
+            <div class="mt-4 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-4 rounded-[14px] bg-smoke p-3">
+              <div class="film h-[5.5rem] rounded-[10px]!">
+                <Image src={d.image} alt="" width={180} height={180} quality={55} />
+              </div>
+              <div class="min-w-0">
+                <p class="label text-[0.66rem] text-ember!">{d.kind}</p>
+                <p class="font-heading mt-1 text-[1.35rem] leading-tight">{d.title}</p>
+                <p class="mt-0.5 text-[0.82rem] text-muted">{d.closed ? 'Back on Tuesday at 18:00' : d.entry}</p>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+      <dl class="mt-4 grid grid-cols-2 gap-4 text-[0.9rem]">
+        <div><dt class="text-[0.75rem] text-muted">Tables left tonight</dt><dd data-tables>6</dd></div>
+        <div><dt class="text-[0.75rem] text-muted">Special from the fire</dt><dd>{hero.special.name} · €{hero.special.price}</dd></div>
+      </dl>
+      <div class="mt-5" role="group" aria-labelledby="board-guests">
+        <p id="board-guests" class="label mb-2">Guests</p>
+        <div class="flex flex-wrap gap-2">
+          {guests.map((g) => <button type="button" class="chip min-h-10!" aria-pressed={g === '2' ? 'true' : 'false'} data-guests={g}>{g}</button>)}
+        </div>
+      </div>
+      <div class="mt-4" role="group" aria-labelledby="board-time">
+        <p id="board-time" class="label mb-2">Time</p>
+        <div class="flex flex-wrap gap-2">
+          {times.map((t) => <button type="button" class="chip num min-h-10!" aria-pressed={t === '20:30' ? 'true' : 'false'} data-time={t}>{t}</button>)}
+        </div>
+      </div>
+      <a href={url('/reservation?guests=2&time=20:30')} class="btn btn-ember mt-6 w-full" data-board-book>
+        <span data-board-label>Book for 2 · tonight 20:30</span>
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgb(22 17 13 / 0.95) 0%, rgb(22 17 13 / 0.72) 42%, rgb(22 17 13 / 0.35) 100%),
+      linear-gradient(0deg, var(--color-char) 0%, transparent 32%);
+  }
+  @media (width < 64rem) {
+    .hero-shade {
+      background: linear-gradient(0deg, var(--color-char) 35%, rgb(22 17 13 / 0.7) 70%, rgb(22 17 13 / 0.45));
+    }
+  }
+  .board {
+    position: relative;
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    background: rgb(32 25 20 / 0.94);
+    padding: 1.5rem;
+  }
+  @media (width >= 40rem) {
+    .board {
+      padding: 1.75rem;
+    }
+  }
+  .pulse {
+    box-shadow: 0 0 10px var(--color-ember);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  .embers {
+    position: absolute;
+    right: 30%;
+    top: 18%;
+    width: 220px;
+    height: 280px;
+    pointer-events: none;
+  }
+  .embers i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ff9a5c;
+    box-shadow: 0 0 8px 2px rgb(232 97 58 / 0.8);
+    animation: rise 6s linear infinite;
+    opacity: 0;
+  }
+  .embers i:nth-child(1) { left: 20px; animation-delay: 0s; }
+  .embers i:nth-child(2) { left: 110px; animation-delay: 1.4s; }
+  .embers i:nth-child(3) { left: 70px; animation-delay: 2.8s; }
+  .embers i:nth-child(4) { left: 170px; animation-delay: 4.1s; }
+  .embers i:nth-child(5) { left: 140px; animation-delay: 5s; }
+  @keyframes rise {
+    0% { transform: translateY(260px); opacity: 0; }
+    15% { opacity: 0.9; }
+    100% { transform: translate(18px, 0); opacity: 0; }
+  }
+</style>
+
+<script>
+  import { madridNow } from '../../lib/time';
+
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  if (board) {
+    const { dow } = madridNow();
+    board.querySelectorAll<HTMLElement>('[data-board-day]').forEach((el) => (el.hidden = Number(el.dataset.boardDay) !== dow));
+    // A stable "tables left" number per day so the demo looks alive
+    const tables = board.querySelector('[data-tables]');
+    if (tables) tables.textContent = dow === 1 ? '—' : String([3, 0, 7, 6, 5, 2, 1][dow] + 2);
+
+    let guests = '2';
+    let time = '20:30';
+    const link = board.querySelector<HTMLAnchorElement>('[data-board-book]')!;
+    const label = board.querySelector<HTMLElement>('[data-board-label]')!;
+    const base = link.getAttribute('href')!.split('?')[0];
+    const update = () => {
+      board.querySelectorAll<HTMLButtonElement>('[data-guests]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.guests === guests)));
+      board.querySelectorAll<HTMLButtonElement>('[data-time]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === time)));
+      // Evening service runs Tuesday to Saturday; on Sunday and Monday the quick booking points to Tuesday
+      const evening = dow >= 2 && dow <= 6;
+      link.href = `${base}?guests=${encodeURIComponent(guests)}&time=${time}${evening ? '' : '&day=2'}`;
+      label.textContent = `Book for ${guests} · ${evening ? 'tonight' : dow === 1 ? 'tomorrow' : 'Tuesday'} ${time}`;
+    };
+    board.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      if (b.dataset.guests) guests = b.dataset.guests;
+      if (b.dataset.time) time = b.dataset.time;
+      update();
+    });
+    update();
+  }
+</script>

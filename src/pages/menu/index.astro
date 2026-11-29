@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import { QrCode } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageOpener from '../../components/ui/PageOpener.astro';
+import MenuDish from '../../components/ui/MenuDish.astro';
+import { allDishes, menu } from '../../data/menu';
+import { pages } from '../../data/content';
+import { breadcrumbSchema, catalogSchema } from '../../lib/schema';
+import heroImg from '../../assets/food/sharing.jpg';
+import { url } from '../../lib/url';
+
+const page = pages.menu;
+const filters = [
+  { id: 'v', label: 'Vegetarian', test: 'tag' },
+  { id: 'vegan', label: 'Vegan', test: 'tag' },
+  { id: 'gf', label: 'Gluten-free', test: 'tag' },
+  { id: 'nuts', label: 'No nuts', test: 'no' },
+  { id: 'milk', label: 'No milk', test: 'no' },
+];
+const schema = [
+  breadcrumbSchema([{ name: 'Menu', path: '/menu' }]),
+  catalogSchema('Olive & Ember menu', allDishes.map((d) => ({ name: d.name, description: d.desc, price: d.price }))),
+];
+---
+
+<BaseLayout title={page.title} description={page.description} schema={schema}>
+  <PageOpener label="Menu" title={page.heading} intro={page.intro} image={heroImg}>
+    <a href={url('/menu/qr')} class="link-u mt-5"><QrCode aria-hidden="true" />Phone menu for the table</a>
+  </PageOpener>
+
+  <!-- Sticky categories + filters -->
+  <div class="sticky top-[4.25rem] z-30 border-y border-line bg-char/95 lg:top-[4.75rem]">
+    <div class="container-site flex flex-col gap-2 py-3 lg:flex-row lg:items-center lg:justify-between">
+      <nav aria-label="Menu categories">
+        <ul class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" data-cat-nav>
+          {menu.map((c) => <li><a href={`#${c.id}`} class="chip" data-cat-link={c.id}>{c.name}<span class="num text-[0.75rem] opacity-60">{c.dishes.length}</span></a></li>)}
+        </ul>
+      </nav>
+      <div class="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter dishes">
+        {filters.map((f) => <button type="button" class="chip min-h-9! text-[0.8rem]!" aria-pressed="false" data-filter={f.id} data-test={f.test}>{f.label}</button>)}
+      </div>
+    </div>
+  </div>
+
+  {
+    menu.map((c, i) => (
+      <section id={c.id} class:list={['scroll-mt-36 py-12 lg:py-16', i % 2 === 1 && 'bg-char-2']} aria-labelledby={`${c.id}-title`} data-cat-section>
+        <div class="container-site grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
+          <div class="lg:sticky lg:top-44 lg:self-start">
+            <h2 id={`${c.id}-title`} class="h-md">{c.name}</h2>
+            <p class="mt-3 text-[0.95rem] text-muted">{c.note}</p>
+            <div class="film mt-6 hidden h-56 sm:block lg:h-64">
+              <Image src={c.image} alt={c.imageAlt} widths={[360, 640]} sizes="(min-width: 1024px) 320px, 50vw" quality={60} />
+            </div>
+          </div>
+          <ul class="border-t border-line">
+            {c.dishes.map((d) => <MenuDish dish={d} />)}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="border-t border-line py-10">
+    <div class="container-site flex flex-col gap-3 text-[0.88rem] text-muted sm:flex-row sm:justify-between">
+      <p>All prices in euro, VAT included. Bread from the embers €2.50 per person if you do not order it.</p>
+      <p>Allergies? Tell us when you book, the kitchen will adapt.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Filters: show only dishes with a tag, or hide dishes that contain an allergen
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const dishes = document.querySelectorAll<HTMLElement>('.dish');
+  const apply = () => {
+    const on = [...buttons].filter((b) => b.getAttribute('aria-pressed') === 'true');
+    dishes.forEach((d) => {
+      const tags = (d.dataset.tags ?? '').split(' ');
+      const alls = (d.dataset.allergens ?? '').split(' ');
+      d.hidden = !on.every((b) => (b.dataset.test === 'tag' ? tags.includes(b.dataset.filter!) : !alls.includes(b.dataset.filter!)));
+    });
+  };
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      apply();
+    }),
+  );
+
+  // Highlight the category in view
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-cat-link]');
+  const nav = document.querySelector<HTMLElement>('[data-cat-nav]');
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((l) => {
+          const on = l.dataset.catLink === e.target.id;
+          l.classList.toggle('is-on', on);
+          if (on && nav) nav.scrollTo({ left: l.offsetLeft - 16, behavior: 'smooth' });
+        });
+      }
+    },
+    { rootMargin: '-40% 0px -55% 0px' },
+  );
+  document.querySelectorAll('[data-cat-section]').forEach((s) => io.observe(s));
+</script>
