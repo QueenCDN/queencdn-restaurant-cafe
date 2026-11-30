@@ -1,6 +1,6 @@
 ---
 /** Top bar (live open status + tonight's event) and sticky header with menu and "Book a table". */
-import { ArrowUpRight, Menu, Phone, X } from '@lucide/astro';
+import { ArrowUpRight, MapPin, Menu, Phone, X } from '@lucide/astro';
 import Logo from '../ui/Logo.astro';
 import Social from '../ui/Social.astro';
 import { site } from '../../config/site';
@@ -21,8 +21,8 @@ const tonight = Object.fromEntries(week.map((d) => [d.dow, d.closed ? '' : `${d.
       <span data-open-status data-tonight={JSON.stringify(tonight)}>Tue–Sun · {site.business.address.street}</span>
     </p>
     <div class="flex items-center gap-4 text-muted">
-      <span class="hidden md:inline">{site.business.address.street}, El Born</span>
-      <a href={tel} class="hidden transition-colors hover:text-ember sm:inline">{site.business.phone}</a>
+      <span class="hidden items-center gap-1.5 md:inline-flex"><MapPin size={14} stroke-width={1.6} class="text-olive" aria-hidden="true" />{site.business.address.street}, El Born</span>
+      <a href={tel} class="hidden items-center gap-1.5 transition-colors hover:text-ember sm:inline-flex"><Phone size={14} stroke-width={1.6} class="text-olive" aria-hidden="true" />{site.business.phone}</a>
     </div>
   </div>
 </div>
